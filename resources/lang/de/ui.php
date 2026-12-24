@@ -19,6 +19,9 @@ return [
         'title' => 'Starte diesen Proxy einmal',
         'about' => 'Beim ersten Start schreibt er seine Einstellungen. Danach kannst du hier deine Server verbinden.',
         'console' => 'Zur Konsole',
+        'web_title' => 'Die Programmdatei :file ist eine Webseite',
+        'web_about' => 'Die Download-Adresse des Eggs hat mit einer Webseite geantwortet, und diese wurde statt des Programms gespeichert, deshalb kann der Proxy nicht starten. Wählen Sie Software und Version auf der Seite Versions, die das Programm selbst holt. Ein Administrator muss das Egg korrigieren, sonst speichert eine Neuinstallation wieder dieselbe Seite.',
+        'web_about_alone' => 'Die Download-Adresse des Eggs hat mit einer Webseite geantwortet, und diese wurde statt des Programms gespeichert, deshalb kann der Proxy nicht starten. Ein Administrator muss die Adresse korrigieren. Eine Neuinstallation davor speichert wieder dieselbe Seite.',
     ],
     'empty' => [
         'title' => 'Noch ist kein Server verbunden',
@@ -210,6 +213,14 @@ return [
         'moved' => 'Der Server hat jetzt einen privaten Port. Starte beide neu, damit er benutzt wird.',
         'ask_move' => ':name auf einen privaten Port verschieben?',
         'ask_move_about' => 'Er gibt seinen öffentlichen Port zurück, und ein anderer Server kann ihn bekommen. Nach dem Neustart beider ist er nur noch über den Proxy erreichbar. Du kannst das rückgängig machen, solange niemand sonst den alten Port hat.',
+        'web_page' => [
+            'title' => 'Die Programmdatei :file ist eine Webseite',
+            'about' => 'Die Download-Adresse des Eggs hat mit einer Webseite geantwortet, und diese wurde statt des Programms gespeichert, deshalb kann der Proxy nicht starten. Wählen Sie Software und Version auf der Seite Versions, die das Programm selbst holt. Ein Administrator muss das Egg korrigieren, sonst speichert eine Neuinstallation wieder dieselbe Seite.',
+        ],
+        'web_page_alone' => [
+            'title' => 'Die Programmdatei :file ist eine Webseite',
+            'about' => 'Die Download-Adresse des Eggs hat mit einer Webseite geantwortet, und diese wurde statt des Programms gespeichert, deshalb kann der Proxy nicht starten. Ein Administrator muss die Adresse korrigieren. Eine Neuinstallation davor speichert wieder dieselbe Seite.',
+        ],
         'open' => [
             'title' => 'Jeder kann :name unter jedem Namen betreten',
             'about' => 'Er überlässt die Prüfung der Namen dem Proxy, ist aber unter :address auch ohne Proxy erreichbar. Dort könnte sich jemand so nennen wie du und hätte alle deine Rechte. Nach der Reparatur weist der Server jeden ab, der nicht von deinem Proxy kommt.',

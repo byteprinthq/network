@@ -5,6 +5,7 @@ use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{DB, Event};
 use Network\{Change, Restarts, Work, Writer};
+use Network\Config\Properties;
 use Pterodactyl\Facades\Daemon;
 use Pterodactyl\Models\{Allocation, Server, Subuser, User};
 
@@ -50,6 +51,24 @@ $secret = in_array('forwarding.secret', $names($proxy), true) ? $disk($proxy)->g
 $public = $port();
 $add = ['do' => 'add', 'server' => $game->uuid, 'name' => 'tried', 'join' => true];
 
+// A web page saved instead of the program, as an egg's download does that does not follow a redirect. Such a proxy never starts.
+$startup = $proxy->startup;
+$proxy->forceFill(['startup' => 'java -jar velocity.jar'])->save();
+$config = $disk($proxy)->getContent('velocity.toml');
+$disk($proxy)->putContent('velocity.jar', "<html>\r\n<head><title>301 Moved Permanently</title></head>\r\n</html>\r\n");
+$words = function () use ($ask): array { [, $answer] = $ask('GET', '/checks'); return array_values(array_intersect(array_column($answer['checks'] ?? [], 'word'), ['web_page', 'web_page_alone'])); };
+$fact('a web page instead of the program is a finding', 1, count($words()));
+$disk($proxy)->deleteFiles('/', ['velocity.toml']);
+[, $page] = $ask('GET', '');
+$fact('and said where the proxy has no settings yet', [null, 'velocity.jar'], [$page['network'] ?? null, $page['web'] ?? null]);
+$disk($proxy)->putContent('velocity.jar', "PK\x03\x04");
+[, $page] = $ask('GET', '');
+$fact('a program is not one', null, $page['web'] ?? null);
+$disk($proxy)->putContent('velocity.toml', $config);
+$fact('nor a finding', [], $words());
+$disk($proxy)->deleteFiles('/', ['velocity.jar']);
+$proxy->forceFill(['startup' => $startup])->save();
+
 // The first server of a proxy that has no secret yet.
 if ($secret !== null) { $disk($proxy)->deleteFiles('/', ['forwarding.secret']); }
 $fact('first use: no secret file', false, in_array('forwarding.secret', $names($proxy), true));
@@ -65,6 +84,21 @@ $fact('first use: undone', [200, ['done' => true]], $undo());
 $fact('first use: every file as before', $before, $all());
 $fact('first use: the new file is gone again', false, in_array('forwarding.secret', $names($proxy), true));
 if ($secret !== null) { $disk($proxy)->putContent('forwarding.secret', $secret); }
+
+// Paper writes server.properties anew at every start, with another date in its head, and in an order of its own. The restart this page
+// asks for must not take the way back away.
+$original = $disk($game)->getContent('server.properties');
+$fact('before the restart: added', [200, ['done' => true]], $apply([$add]));
+$lines = array_values(array_filter(explode("\n", rtrim($disk($game)->getContent('server.properties'))), fn (string $line): bool => ! str_starts_with($line, '#')));
+sort($lines);
+$disk($game)->putContent('server.properties', "#Minecraft server properties\n#Thu Dec 24 18:56:57 UTC 2026\n".implode("\n", $lines)."\nadded-by-the-server=true\n");
+$fact('after the restart: undo still works', [200, ['done' => true]], $undo());
+$now = $disk($game)->getContent('server.properties');
+foreach (['online-mode', 'enforce-secure-profile', 'server-port'] as $key) {
+    $fact("after the restart: $key is as before", Properties::get($original, $key), Properties::get($now, $key));
+}
+$fact('after the restart: what the server added stays', 'true', Properties::get($now, 'added-by-the-server'));
+$disk($game)->putContent('server.properties', $original);
 
 // Nothing is kept on the servers, and nothing readable in the database.
 $fact('added', [200, ['done' => true]], $apply([$add]));
@@ -84,7 +118,8 @@ $fact('a month later: undo says no', true, $undo()[0] >= 400);
 $fact('a file changed by hand: undo refuses', [409, 'changed_since'], (function () use ($last, $kept, $undo, $disk, $game): array {
     $last->fresh()->forceFill(['files' => $kept, 'created_at' => now()])->save();
     $text = $disk($game)->getContent('server.properties');
-    $disk($game)->putContent('server.properties', $text."# by hand\n");
+    // A line the change had set, not only a comment of the file.
+    $disk($game)->putContent('server.properties', Properties::set($text, 'online-mode', 'true'));
     $answer = $undo();
     $disk($game)->putContent('server.properties', $text);
 

@@ -19,6 +19,9 @@ return [
         'title' => 'Démarrez ce proxy une fois',
         'about' => 'Il écrit ses réglages au premier démarrage. Vous pourrez ensuite connecter vos serveurs ici.',
         'console' => 'Aller à la console',
+        'web_title' => 'Le fichier du programme :file est une page web',
+        'web_about' => 'L\'adresse de téléchargement de l\'egg a répondu par une page web, enregistrée à la place du programme : le proxy ne peut pas démarrer. Choisissez le logiciel et la version sur la page Versions, qui récupère elle-même le programme. Un administrateur doit corriger l\'egg, sinon une réinstallation enregistre la même page.',
+        'web_about_alone' => 'L\'adresse de téléchargement de l\'egg a répondu par une page web, enregistrée à la place du programme : le proxy ne peut pas démarrer. Un administrateur doit corriger cette adresse. Une réinstallation avant cela enregistre la même page.',
     ],
     'empty' => [
         'title' => 'Aucun serveur n’est encore connecté',
@@ -210,6 +213,14 @@ return [
         'moved' => 'Le serveur a maintenant un port privé. Redémarrez les deux pour l’utiliser.',
         'ask_move' => 'Passer :name sur un port privé ?',
         'ask_move_about' => 'Il rend son port public, qu’un autre serveur peut alors recevoir. Après le redémarrage des deux, on ne l’atteint plus que par le proxy. Vous pouvez annuler tant que personne d’autre n’a l’ancien port.',
+        'web_page' => [
+            'title' => 'Le fichier du programme :file est une page web',
+            'about' => 'L\'adresse de téléchargement de l\'egg a répondu par une page web, enregistrée à la place du programme : le proxy ne peut pas démarrer. Choisissez le logiciel et la version sur la page Versions, qui récupère elle-même le programme. Un administrateur doit corriger l\'egg, sinon une réinstallation enregistre la même page.',
+        ],
+        'web_page_alone' => [
+            'title' => 'Le fichier du programme :file est une page web',
+            'about' => 'L\'adresse de téléchargement de l\'egg a répondu par une page web, enregistrée à la place du programme : le proxy ne peut pas démarrer. Un administrateur doit corriger cette adresse. Une réinstallation avant cela enregistre la même page.',
+        ],
         'open' => [
             'title' => 'N’importe qui peut rejoindre :name sous n’importe quel nom',
             'about' => 'Il laisse le proxy vérifier les noms, mais on peut l’atteindre sans le proxy à :address. Quelqu’un pourrait y prendre votre nom et tous vos droits. Après la réparation, le serveur refuse tous ceux qui ne viennent pas de votre proxy.',

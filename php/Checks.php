@@ -39,6 +39,9 @@ final class Checks
             $this->say('wrong', 'no_forwarding', repair: ['steps' => [['do' => 'forwarding', 'mode' => $this->net->velocity() ? 'modern' : 'legacy']]]);
         }
         $this->names($known);
+        if (($jar = Program::webPage($this->net->proxy)) !== null) {
+            $this->say('wrong', Program::canChoose() ? 'web_page' : 'web_page_alone', names: ['file' => $jar]);
+        }
 
         $versions = $open = [];
         $safer = $this->net->velocity();

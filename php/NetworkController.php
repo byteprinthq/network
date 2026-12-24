@@ -55,7 +55,7 @@ final readonly class NetworkController
         $change = $user->can('ext.network.change', $proxy);
         $page = ['most' => (int) Allowed::limit($proxy, 'servers', 0), 'role' => 'proxy', 'can' => ['change' => $change && Mine::writes($user, $proxy), 'icon' => $change && Mine::writes($user, $proxy) && $user->can('file.delete', $proxy)], 'address' => Reach::typed($proxy)];
         if ($net === null) {
-            return $page + ['network' => null];
+            return $page + ['network' => null, 'web' => Program::webPage($proxy), 'versions' => Program::canChoose()];
         }
         $config = $net->config;
         $hosts = $config->hosts();

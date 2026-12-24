@@ -26,7 +26,8 @@ final class Writer
         $changed = $draft->changed();
         $files = [];
         foreach ($changed as $file) {
-            $files[] = ['server' => $file['server']->uuid, 'path' => $file['path'], 'back' => $file['was'] === null ? null : Back::keep($file['was'], $file['now']), 'sha' => hash('sha256', $file['now'])];
+            $files[] = ['server' => $file['server']->uuid, 'path' => $file['path'], 'back' => $file['was'] === null ? null : Back::keep($file['was'], $file['now']), 'sha' => hash('sha256', $file['now'])]
+                + ($file['was'] !== null && str_ends_with($file['path'], '.properties') ? ['settings' => Back::settings($file['was'], $file['now'])] : []);
         }
 
         return $this->put($changed, fn (): Change => DB::transaction(fn (): Change => $this->remember($proxy, $user, $files, self::needs($proxy, $changed, $port), array_column($changed, 'server'), 'change', $port)));
@@ -44,10 +45,12 @@ final class Writer
                 throw new Refused('locked', ['name' => $server->name ?? $file['path']]);
             }
             $now = $draft->read($server, $file['path']);
-            if ($now === null || ! hash_equals($file['sha'], hash('sha256', $now))) {
+            $same = $now !== null && hash_equals($file['sha'], hash('sha256', $now));
+            $reset = ! $same && $now !== null && isset($file['settings']) ? Back::reset($file['settings'], $now) : null;
+            if (! $same && $reset === null) {
                 throw new Refused('changed_since', ['name' => $server->name, 'file' => $file['path']]);
             }
-            $old = $file['back'] === null ? null : Back::take($file['back'], $now) ?? throw new Refused('no_way_back');
+            $old = $reset ?? ($file['back'] === null ? null : Back::take($file['back'], $now) ?? throw new Refused('no_way_back'));
             $back[] = ['server' => $server, 'path' => $file['path'], 'was' => $now, 'now' => $old];
         }
         $port = $change->port;

@@ -19,6 +19,9 @@ return [
         'title' => 'Inicia este proxy una vez',
         'about' => 'Escribe sus ajustes en el primer inicio. Después podrás conectar aquí tus servidores.',
         'console' => 'Ir a la consola',
+        'web_title' => 'El archivo del programa :file es una página web',
+        'web_about' => 'La dirección de descarga del egg respondió con una página web, que se guardó en lugar del programa, así que el proxy no puede arrancar. Elige el software y la versión en la página Versions, que descarga ella misma el programa. Un administrador tiene que corregir el egg; si no, reinstalar guarda la misma página.',
+        'web_about_alone' => 'La dirección de descarga del egg respondió con una página web, que se guardó en lugar del programa, así que el proxy no puede arrancar. Un administrador tiene que corregir esa dirección. Reinstalar antes de eso guarda la misma página.',
     ],
     'empty' => [
         'title' => 'Todavía no hay ningún servidor conectado',
@@ -210,6 +213,14 @@ return [
         'moved' => 'El servidor tiene ahora un puerto privado. Reinicia ambos para usarlo.',
         'ask_move' => '¿Pasar :name a un puerto privado?',
         'ask_move_about' => 'Devuelve su puerto público, y otro servidor puede quedárselo. Cuando ambos se reinicien, solo se llegará a él por el proxy. Puedes deshacerlo mientras nadie más tenga el puerto anterior.',
+        'web_page' => [
+            'title' => 'El archivo del programa :file es una página web',
+            'about' => 'La dirección de descarga del egg respondió con una página web, que se guardó en lugar del programa, así que el proxy no puede arrancar. Elige el software y la versión en la página Versions, que descarga ella misma el programa. Un administrador tiene que corregir el egg; si no, reinstalar guarda la misma página.',
+        ],
+        'web_page_alone' => [
+            'title' => 'El archivo del programa :file es una página web',
+            'about' => 'La dirección de descarga del egg respondió con una página web, que se guardó en lugar del programa, así que el proxy no puede arrancar. Un administrador tiene que corregir esa dirección. Reinstalar antes de eso guarda la misma página.',
+        ],
         'open' => [
             'title' => 'Cualquiera puede entrar en :name con cualquier nombre',
             'about' => 'Deja que el proxy compruebe los nombres, pero se llega a él sin el proxy en :address. Alguien podría entrar por ahí con tu nombre y todos tus derechos. Tras la reparación, el servidor rechaza a todo el que no venga de tu proxy.',

@@ -19,6 +19,9 @@ return [
         'title' => 'Start this proxy once',
         'about' => 'It writes its settings at the first start. After that you can connect your servers here.',
         'console' => 'Go to the console',
+        'web_title' => 'The program file :file is a web page',
+        'web_about' => 'The download address of the egg answered with a web page, and it was saved instead of the program, so the proxy cannot start. Choose the software and version on the page Versions, which fetches the program itself. An administrator has to correct the egg, or installing again saves the same page.',
+        'web_about_alone' => 'The download address of the egg answered with a web page, and it was saved instead of the program, so the proxy cannot start. An administrator has to correct that address. Installing again before that saves the same page.',
     ],
     'empty' => [
         'title' => 'No server is connected yet',
@@ -210,6 +213,14 @@ return [
         'moved' => 'The server has a private port now. Restart both to use it.',
         'ask_move' => 'Move :name to a private port?',
         'ask_move_about' => 'It gives its public port back, and another server may get that. Once both have restarted, people only reach it through the proxy. You can undo this as long as nobody else has the old port.',
+        'web_page' => [
+            'title' => 'The program file :file is a web page',
+            'about' => 'The download address of the egg answered with a web page, and it was saved instead of the program, so the proxy cannot start. Choose the software and version on the page Versions, which fetches the program itself. An administrator has to correct the egg, or installing again saves the same page.',
+        ],
+        'web_page_alone' => [
+            'title' => 'The program file :file is a web page',
+            'about' => 'The download address of the egg answered with a web page, and it was saved instead of the program, so the proxy cannot start. An administrator has to correct that address. Installing again before that saves the same page.',
+        ],
         'open' => [
             'title' => 'Anybody can join :name under any name',
             'about' => 'It leaves the check of names to the proxy, but can be reached without the proxy at :address. Somebody could go there and call themselves like you, with all your rights. The repair makes the server turn away everybody who does not come from your proxy.',

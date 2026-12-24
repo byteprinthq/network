@@ -34,6 +34,9 @@ export interface Waiting {
 
 export interface ProxyPage {
     role: 'proxy';
+    /** Without settings yet: the program the proxy starts when it is a web page saved by mistake. */
+    web?: string | null;
+    versions?: boolean;
     /** How many servers Plans allows behind this proxy; 0 is no limit of the plan. */
     most: number;
     can: { change: boolean; icon: boolean };

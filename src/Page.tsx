@@ -72,8 +72,8 @@ function Proxy({ data, server }: { data: ProxyPage; server: string }) {
             <>
                 <PageHeading title={t('title')} />
                 <Card className='netw-new'>
-                    <p className='netw:font-medium'>{t('new.title')}</p>
-                    <p className='netw:mt-1 netw:max-w-prose netw:text-muted-foreground'>{t('new.about')}</p>
+                    <p className='netw:font-medium'>{data.web ? t('new.web_title', { file: data.web }) : t('new.title')}</p>
+                    <p className='netw:mt-1 netw:max-w-prose netw:text-muted-foreground'>{t(!data.web ? 'new.about' : data.versions ? 'new.web_about' : 'new.web_about_alone')}</p>
                     <PanelLink className='netw-link' destination={{ to: '/server/$id', params: { id } }}>
                         {t('new.console')}
                     </PanelLink>
