@@ -2,6 +2,8 @@
 
 Connect your Minecraft servers behind one proxy without editing a file by hand.
 
+Made by [Zrzur](https://zrzur.com), part of [Byteprint](https://github.com/byteprinthq): extensions and a new look for Pterodactyl v2.
+
 ![The page of a proxy: three servers behind one address](art/page.webp)
 
 ## What you get
@@ -217,11 +219,14 @@ removal are copies of the database and hold what stood in it then. If the databa
 `php tests/units.php` checks the editors for the files. `tests/live.php` adds a server, moves it to a private port, lets things fail and takes
 everything back, on real files of a test panel. `tests/ask.php` asks every route of an installed panel with and without rights.
 
-By Zrzur.
+## Made by Zrzur
+
+This is part of [Byteprint](https://github.com/byteprinthq), a volunteer project by [Zrzur](https://zrzur.com), the open-source group chat for friends and communities.
+Questions and wishes: the issues here, or the [Zrzur server](https://zrzur.cc/zrzur).
 
 ## Licence
 
-[PolyForm Perimeter 1.0.0](LICENSE). Copyright (c) 2026 Zrzur. In plain words (the licence itself is what counts):
+[PolyForm Perimeter 1.0.0](LICENSE). Copyright (c) 2026 [Zrzur](https://zrzur.com). In plain words (the licence itself is what counts):
 
 - You may use it for free, also on a panel you earn money with.
 - You may read the code, change it for yourself, and send changes back.
