@@ -1,0 +1,20 @@
+{
+  "id": "network",
+  "name": "Network",
+  "version": "1.0.0",
+  "author": "Zrzur",
+  "license": "PolyForm-Perimeter-1.0.0",
+  "icon": "art/icon.png",
+  "description": "Connect your Minecraft servers behind one Velocity or BungeeCord proxy without editing a file by hand. If you remove it while it is switched on, nothing of it stays.",
+  "provider": "Network\\NetworkProvider",
+  "autoload": { "Network\\": "php/" },
+  "requires": { "panel": "^2.0", "php": "^8.3", "sdk": "^2.0" },
+  "ui": {
+    "entry": "dist/client.js",
+    "mode": "native",
+    "prefix": "netw",
+    "screens": [
+      { "id": "main", "area": "server", "path": "proxy", "permission": ["ext.network.view"], "nav": { "label": "Proxy network", "icon": "network", "order": 52 }, "when": { "runtime": true } }
+    ]
+  }
+}

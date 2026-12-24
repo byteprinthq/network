@@ -1,0 +1,92 @@
+/* Your classes start with netw: so they never touch the panel's. The colours are the panel's, so every theme fits. */
+@import 'tailwindcss/theme.css' layer(theme) prefix(netw);
+@import 'tailwindcss/utilities.css' layer(utilities) prefix(netw);
+@import '@pterodactyl/sdk/theme.css';
+@source './**/*.{ts,tsx}';
+
+/* A press and a change answer with a short movement. It can be interrupted, and stays away when somebody wants less motion. */
+.netw-link { min-height: 40px; color: var(--netw-lead); cursor: pointer; display: inline-flex; align-items: center; }
+.netw-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.netw-link:focus-visible, .netw-handle:focus-visible, .netw-color:focus-visible, .netw-lines:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
+
+/* The quiet colour of the panel is hard to read on its cards. A part of the text colour in it reaches 4.5 to 1, in dark and in light.
+   It is set on the parts inside, because a colour cannot be made of itself.
+   Every part of a dialog has data-ui='dialog', so its root is named: otherwise the colour is lost in the parts inside. */
+.netw-root, [data-ui='dialog'][data-part='root']:has(.netw-dialog) {
+    --netw-quiet: color-mix(in oklab, var(--muted-foreground) 25%, var(--foreground));
+    --netw-lead: color-mix(in oklab, var(--primary) 15%, var(--foreground));
+    --netw-alarm: color-mix(in oklab, var(--destructive) 25%, var(--foreground));
+}
+.netw-root > *, [data-ui='dialog'][data-part='root']:has(.netw-dialog) > * { --muted-foreground: var(--netw-quiet); --color-muted-foreground: var(--netw-quiet); --netw-color-muted-foreground: var(--netw-quiet); }
+
+:is(.netw-root, [data-ui='dialog']:has(.netw-dialog)) :is(.input-help, h1 + p, [data-part='description']) { color: var(--netw-quiet); }
+:is(.netw-root, [data-ui='dialog']:has(.netw-dialog)) :is(input, textarea) { color: var(--foreground); }
+
+.dark :is(.netw-root, [data-ui='dialog']:has(.netw-dialog)) :is(input, textarea) { color: color-mix(in oklab, var(--foreground) 70%, white); }
+
+.netw-root [dir='rtl'] [role='alert'] > svg, .netw-root[dir='rtl'] [role='alert'] > svg { margin-left: 0.75rem; margin-right: 0; }
+
+/* Words as they are written: the panel sets its buttons, labels and card titles in capitals. */
+.netw-root :is(button, a, label, h2, h3, [data-part]), [data-ui='dialog']:has(.netw-dialog) :is(button, label, [data-part]) { text-transform: none !important; letter-spacing: normal !important; }
+
+/* The close sign stands by itself, without a tile. */
+[data-ui='dialog']:has(.netw-dialog) [data-part='close'] button { min-width: 40px; min-height: 40px; border-color: transparent !important; background: none !important; box-shadow: none !important; color: var(--netw-quiet); transition: color 140ms; }
+[data-ui='dialog']:has(.netw-dialog) [data-part='close'] button:hover { color: var(--foreground); }
+
+/* The panel lays its dialogs out from left to right. Around Arabic words they run the other way. */
+[data-ui='dialog']:has(.netw-dialog[dir='rtl']) { direction: rtl; }
+[data-ui='dialog']:has(.netw-dialog[dir='rtl']) :is([data-part='content'], [data-part='heading'], [data-part='title'], [data-part='description']) { text-align: right; }
+[data-ui='dialog']:has(.netw-dialog[dir='rtl']) [data-part='close'] { right: auto; left: 0; }
+[data-ui='dialog']:has(.netw-dialog[dir='rtl']) :is([data-part='heading'], [data-part='title']) { padding-left: 2.5rem; padding-right: 0; }
+
+.netw-lead { color: var(--netw-lead); }
+.netw-alarm { color: var(--netw-alarm); }
+
+.netw-dot { flex: none; width: 8px; height: 8px; border-radius: 99px; background: var(--muted-foreground); }
+.netw-dot-running { background: var(--success); }
+.netw-dot-starting, .netw-dot-stopping, .netw-dot-wrong { background: var(--warning); }
+.netw-dot-danger { background: var(--destructive); }
+.netw-dot-offline, .netw-dot-looking, .netw-dot-unknown { opacity: 0.55; }
+
+.netw-wire { stroke: var(--muted-foreground); stroke-opacity: 0.45; stroke-width: 2; stroke-linecap: round; transition: stroke 160ms, stroke-opacity 160ms; }
+.netw-wire-first { stroke: var(--primary); stroke-opacity: 1; }
+.netw-wire-loose { stroke-dasharray: 2 7; }
+.netw-wire-held { stroke-opacity: 1; }
+
+.netw-servers > li { transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 140ms, box-shadow 140ms; }
+.netw-servers > .netw-server-held { z-index: 2; border-color: var(--primary); box-shadow: 0 10px 26px rgb(0 0 0 / 0.28); transition: border-color 140ms, box-shadow 140ms; }
+.netw-handle { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; color: var(--muted-foreground); cursor: grab; touch-action: none; border-radius: 6px; transition: color 140ms, transform 140ms; }
+.netw-handle:hover { color: var(--foreground); }
+.netw-handle:active { cursor: grabbing; transform: scale(0.92); }
+.netw-more, .netw-more:active { cursor: pointer; touch-action: auto; }
+
+.netw-line-in { background: color-mix(in srgb, var(--success) 16%, transparent); }
+.netw-line-out { background: color-mix(in srgb, var(--destructive) 16%, transparent); }
+.netw-line-same { color: var(--muted-foreground); }
+
+/* The server list of the game is dark in every theme, and its colours are made for that. */
+.netw-preview { background: #17181c; color: #fff; }
+.netw-preview .netw-preview-name { color: #fff; }
+.netw-preview .netw-preview-count { color: #aaa; }
+.netw-icon { image-rendering: pixelated; }
+.netw-icon-none { border: 1px dashed #55575f; }
+
+.netw-color { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 6px; transition: transform 140ms; }
+.netw-color > span { width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--border); }
+.netw-color:hover { transform: scale(1.1); }
+.netw-color:active { transform: scale(0.94); }
+.netw-color:disabled { opacity: 0.45; pointer-events: none; }
+.netw-file { min-height: 40px; display: inline-flex; align-items: center; cursor: pointer; transition: border-color 140ms, transform 140ms; }
+.netw-file:hover { border-color: var(--primary); }
+.netw-file:active { transform: scale(0.98); }
+.netw-file:focus-within { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .netw-servers > li, .netw-wire, .netw-handle, .netw-color, .netw-file { transition: none; }
+    .netw-handle:active, .netw-color:hover, .netw-color:active, .netw-file:active { transform: none; }
+}
+
+/* A thumb needs more room than the buttons of the panel give it. */
+@media (pointer: coarse), (max-width: 767px) {
+    .netw-root button, [data-ui='dialog']:has(.netw-dialog) button { min-height: 40px; }
+}

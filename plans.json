@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "games": [
+    "minecraft-java",
+    "minecraft-proxy"
+  ],
+  "closing": "stays",
+  "limits": {
+    "servers": {
+      "type": "number",
+      "min": 0,
+      "max": 60,
+      "default": 0,
+      "none": 0,
+      "unit": ""
+    }
+  }
+}
