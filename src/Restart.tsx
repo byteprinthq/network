@@ -64,8 +64,8 @@ function Running({ server, job, onDone }: { server: string; job: string; onDone:
     useEffect(() => {
         if (!over || said.current) return;
         said.current = true;
-        if (data?.status === 'completed') toast.success(t('restart.done'));
-        else toast.error(now.name ? t(now.why === 'right' ? 'restart.no_right' : now.how === 'reload' ? 'restart.reload_failed' : 'restart.failed', { name: now.name }) : t('restart.lost'), { duration: 15_000 });
+        if (data?.status === 'completed') toast.success(t(now.how === 'stop' ? 'restart.done_stop' : now.how === 'start' ? 'restart.done_start' : 'restart.done'));
+        else toast.error(now.name ? t(now.why === 'right' ? 'restart.no_right' : now.how === 'reload' ? 'restart.reload_failed' : now.how === 'stop' ? 'restart.stop_failed' : 'restart.failed', { name: now.name }) : t('restart.lost'), { duration: 15_000 });
         onDone();
     }, [over]);
     const title = now.name ? t(`restart.now_${now.how}`, { name: now.name }) : t('restart.begin');
@@ -80,7 +80,7 @@ function Running({ server, job, onDone }: { server: string; job: string; onDone:
     );
 }
 
-function tell(message: string | undefined): { name: string; how: 'reload' | 'restart' | 'start'; why?: string; done: number; of: number } {
+function tell(message: string | undefined): { name: string; how: 'reload' | 'restart' | 'start' | 'stop'; why?: string; done: number; of: number } {
     try {
         if (message) return JSON.parse(message);
     } catch {

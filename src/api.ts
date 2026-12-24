@@ -42,7 +42,7 @@ export interface ProxyPage {
     can: { change: boolean; icon: boolean };
     address: string;
     network: Net | null;
-    undo?: { id: number; by: string | null; at: string; files: { server: string; path: string }[]; port: { server: string; address: string } | null; may: boolean } | null;
+    undo?: { id: number; by: string | null; at: string; files: { server: string; path: string }[]; port: { server: string; address: string } | null; may: boolean; renewed: boolean } | null;
     waiting?: Waiting[];
     may_restart?: boolean;
     job?: string | null;
@@ -70,6 +70,7 @@ export type Step =
     | { do: 'order'; names: string[] }
     | { do: 'hosts'; name: string; hosts: string[] }
     | { do: 'forwarding'; mode: 'modern' | 'legacy' }
+    | { do: 'secret' }
     | { do: 'link' | 'address'; name: string }
     | { do: 'clean' }
     | ({ do: 'settings' } & Partial<Omit<Settings, 'announce'> & { announce: boolean; online: boolean }>);
@@ -115,6 +116,7 @@ export const api = {
     apply: async (server: string, steps: Step[], print: string) => (await http.post(at(server, '/apply'), { steps, print }, slow)).data,
     undo: async (server: string, id: number) => (await http.post(at(server, '/undo'), { id }, slow)).data,
     restart: async (server: string, start?: string) => (await http.post<{ job: string }>(at(server, '/restart'), start ? { start } : {}, slow)).data.job,
+    all: async (server: string, all: 'start' | 'stop') => (await http.post<{ job: string }>(at(server, '/restart'), { all }, slow)).data.job,
     hide: async (server: string, name: string) => (await http.post(at(server, '/private'), { name }, slow)).data,
     icon: async (server: string) => (await http.get<{ icon: string | null }>(at(server, '/icon'))).data.icon,
     putIcon: async (server: string, icon: string) => (await http.post(at(server, '/icon'), { icon })).data,

@@ -69,7 +69,13 @@ $fact('nor a finding', [], $words());
 $disk($proxy)->deleteFiles('/', ['velocity.jar']);
 $proxy->forceFill(['startup' => $startup])->save();
 
-// The first server of a proxy that has no secret yet.
+// The head of the page follows the server live. The drawing must not say something else: the panel's memory of a state is up to 20 seconds old.
+$node = json_decode((string) json_encode(Daemon::server($proxy)->details()), true)['state'];
+Illuminate\Support\Facades\Cache::put("resources:$proxy->uuid", ['state' => $node === 'starting' ? 'stopping' : 'starting', 'utilization' => []], 20);
+[, $now] = $ask('GET', '/live');
+$fact('the state in the drawing is what the node says now', $node, $now['servers'][$proxy->uuid]['state'] ?? null);
+
+
 if ($secret !== null) { $disk($proxy)->deleteFiles('/', ['forwarding.secret']); }
 $fact('first use: no secret file', false, in_array('forwarding.secret', $names($proxy), true));
 [$code, $plan] = $ask('POST', '/plan', ['steps' => [$add]]);
@@ -169,6 +175,7 @@ try {
     $fact('administrator: undo is offered', true, $ask('GET', '/')[1]['undo']['may'] ?? null);
     $undo();
     // The job starts with the right and loses it before the next server.
+    $queue = Illuminate\Support\Facades\Queue::getFacadeRoot();
     Illuminate\Support\Facades\Queue::fake();
     $job = app(Restarts::class)->start($proxy, $other, [['uuid' => $game->uuid, 'how' => 'restart']]);
     $b->forceFill(['permissions' => array_values(array_diff($rights, ['control.restart']))])->save();
@@ -190,6 +197,71 @@ try {
 $fact('taken out again', [200, ['done' => true]], $apply([['do' => 'remove', 'name' => 'tried', 'direct' => true]]));
 [$toml, $properties, $paper, $spigot] = $before;
 foreach ([[$proxy, 'velocity.toml', $toml], [$game, 'server.properties', $properties], [$game, 'config/paper-global.yml', $paper], [$game, 'spigot.yml', $spigot]] as [$server, $path, $text]) { $disk($server)->putContent($path, $text); }
+// A new secret: a random one for each renewal, the proxy and the server behind it get the same. What was previewed is what is written.
+$fact('for the new secret: added', [200, ['done' => true]], $apply([$add]));
+$keys = fn (): array => [trim($disk($proxy)->getContent('forwarding.secret')), Symfony\Component\Yaml\Yaml::parse($disk($game)->getContent('config/paper-global.yml'))['proxies']['velocity']['secret']];
+$renew = [['do' => 'secret']];
+$plan = fn (): array => $ask('POST', '/plan', ['steps' => $renew]);
+$put = fn (array $p, ?User $user = null): array => $ask('POST', '/apply', ['steps' => $renew, 'print' => $p[1]['print'] ?? str_repeat('0', 64)], $user);
+$old = $keys();
+$seen = $plan();
+$fact('a new secret: previewed', 200, $seen[0]);
+$fact('a new secret: nothing written by the preview', $old, $keys());
+$second = $plan();
+$fact('two plans at once: not the same secret', false, ($seen[1]['print'] ?? '') === ($second[1]['print'] ?? ''));
+$put_rights = fn (Server $server): Subuser => Subuser::query()->forceCreate(['user_id' => $other->id, 'server_id' => $server->id, 'permissions' => ['websocket.connect', 'ext.network.view', 'ext.network.change', ...Network\Mine::FILES]]);
+$sa = $put_rights($proxy); $sb = $put_rights($game);
+try {
+    $no = $put($seen, $other);
+    $fact('another person cannot apply my preview', [409, 'look_again'], [$no[0], $no[1]['stop'] ?? null]);
+} finally {
+    $sa->delete(); $sb->delete();
+}
+$done = $put($seen);
+$fact('a new secret: applied as previewed', 200, $done[0]);
+$first = $keys();
+$fact('a new secret: proxy and server have the same one', $first[0], $first[1]);
+$fact('a new secret: it is another one', true, $first[0] !== $old[0] && strlen($first[0]) === 32);
+$fact('a new secret: never in an answer', false, str_contains(json_encode([$seen[1], $done[1], $ask('GET', '/')[1]]), $first[0]));
+$fact('applying twice', [409, 'look_again'], [($no = $put($seen))[0], $no[1]['stop'] ?? null]);
+$fact('the other preview is of the files before', 409, $put($second)[0]);
+$fact('the page knows that undo brings the old secret back', true, $ask('GET', '/')[1]['undo']['renewed'] ?? null);
+$undo();
+$fact('undo: the old one is valid again', $old, $keys());
+$apply($renew);
+$again = $keys();
+$fact('renew, undo, renew: not the same secret again', false, $again[0] === $first[0] || $again[0] === $old[0]);
+$undo();
+$seen = $plan();
+Illuminate\Support\Facades\Cache::forget("network:renew:$admin->id:$proxy->id:".($seen[1]['print'] ?? ''));
+$fact('expired: look again, nothing written', [409, 'look_again', $old], [($no = $put($seen))[0], $no[1]['stop'] ?? null, $keys()]);
+
+// An earlier part played the queue. The jobs of this part have to reach the worker.
+Illuminate\Support\Facades\Queue::swap($queue);
+// The whole network with one press: the server behind it, then the proxy; to stop, the proxy first. Without the right to stop, nothing happens.
+$until = function (string $want) use ($ask, $proxy, $game): array {
+    for ($i = 0; $i < 90; $i++) {
+        sleep(2);
+        [, $now] = $ask('GET', '/live');
+        $states = [$now['servers'][$game->uuid]['state'] ?? null, $now['servers'][$proxy->uuid]['state'] ?? null];
+        if ($states === [$want, $want] && app(Network\Restarts::class)->running($proxy) === null) {
+            return $states;
+        }
+    }
+
+    return $states;
+};
+$fact('somebody without the right: no start of everything', 404, $ask('POST', '/restart', ['all' => 'start'], $other)[0]);
+[$code, $body] = $ask('POST', '/restart', ['all' => 'start']);
+$last_job = $body['job'] ?? '';
+$fact('start all: taken', 200, $code);
+$fact('start all: both run', ['running', 'running'], $got = $until('running'));
+if ($got !== ['running', 'running']) { echo 'WRONG job: ', json_encode(app(Pterodactyl\Services\Extensions\ExtensionJobProgress::class)->find('network', (string) $last_job)), "\n"; }
+$fact('start all again: nothing to do', 409, $ask('POST', '/restart', ['all' => 'start'])[0]);
+[$code] = $ask('POST', '/restart', ['all' => 'stop']);
+$fact('stop all: taken', 200, $code);
+$fact('stop all: both off', ['offline', 'offline'], $until('offline'));
+
 $fact('the node was asked for nothing that is not there', [], $errors);
 echo "$asked asked, $wrong wrong\n";
 exit($wrong ? 1 : 0);

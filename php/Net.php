@@ -15,6 +15,9 @@ final class Net
 {
     private ?string $secret = null;
 
+    /** The random secret that was made for this preview or change, when one is asked for. */
+    public ?string $renewal = null;
+
     /** @param Collection<int, Server> $mine */
     private function __construct(
         public readonly Draft $draft,
@@ -74,7 +77,10 @@ final class Net
         return $this->secret;
     }
 
-    /** A proxy that never started has no secret yet. The same proxy gets the same one until it is written. */
+    /**
+     * A proxy that never started has no secret yet. The same proxy gets the same one until it is written, so that a
+     * preview and the change agree. Only for that first time: a renewal is always random, see renewSecret().
+     */
     public function makeSecret(): string
     {
         if ($this->secret() !== '' || ! $this->config instanceof Velocity) {
@@ -86,6 +92,16 @@ final class Net
         $file === null ? $this->config->putSecret($this->secret) : $this->draft->write($this->proxy, $file, $this->secret);
 
         return $this->secret;
+    }
+
+    public function renewSecret(): void
+    {
+        $this->secret(); // The old one is read first, so that it is never shown either.
+        $this->secret = $this->renewal ?? throw new Refused('look_again', status: 409);
+        $this->draft->hide($this->secret);
+        $this->draft->renewed = true;
+        $file = $this->secretFile();
+        $file === null ? $this->config->putSecret($this->secret) : $this->draft->write($this->proxy, $file, $this->secret);
     }
 
     public function save(): void

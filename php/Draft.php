@@ -17,6 +17,9 @@ final class Draft
     /** @var array<string, ServerFiles> */
     private array $disks = [];
 
+    /** A new secret is among the changes. */
+    public bool $renewed = false;
+
     /** @var list<string> never shown */
     private array $secrets = [];
 

@@ -22,6 +22,8 @@ A page "Proxy network" on every server that runs Velocity, BungeeCord or Waterfa
 - **Addresses** such as `creative.example.com` that lead directly to one server.
 - **How the network looks in the server list**: two lines with colours and a preview, the number of players, the icon.
 - **Checks in plain sentences, with a repair** where one is possible.
+- **Start all and Stop all** with one press: the proxy starts last and stops first.
+- **A new forwarding secret** with one press, written to the proxy and every server behind it, when the old one got into the wrong hands.
 
 On the servers behind it, the same page shows which network they belong to, or offers to add them to one.
 

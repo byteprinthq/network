@@ -27,6 +27,7 @@ final class Writer
         $files = [];
         foreach ($changed as $file) {
             $files[] = ['server' => $file['server']->uuid, 'path' => $file['path'], 'back' => $file['was'] === null ? null : Back::keep($file['was'], $file['now']), 'sha' => hash('sha256', $file['now'])]
+                + ($draft->renewed ? ['renewed' => true] : [])
                 + ($file['was'] !== null && str_ends_with($file['path'], '.properties') ? ['settings' => Back::settings($file['was'], $file['now'])] : []);
         }
 

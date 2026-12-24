@@ -8,9 +8,12 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
-use Pterodactyl\Contracts\Servers\ReadsServerState;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Str;
+use Pterodactyl\Data\ServerState;
 use Pterodactyl\Exceptions\Http\Connection\DaemonConnectionException;
 use Pterodactyl\Facades\Activity;
+use Pterodactyl\Facades\Daemon;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Models\User;
 use Pterodactyl\Services\Extensions\ExtensionRepository;
@@ -28,7 +31,6 @@ final readonly class NetworkController
         private Restarts $restarts,
         private Writer $writer,
         private PrivatePort $ports,
-        private ReadsServerState $states,
         private ExtensionRepository $extensions,
     ) {
         $this->reach = new Reach((string) $this->setting('way', 'name'), (string) $this->setting('gateway', '172.18.0.1'));
@@ -88,7 +90,7 @@ final readonly class NetworkController
                 'settings' => $config->settings(),
             ],
             'undo' => $last === null ? null : ['id' => $last->id, 'by' => $last->user?->username, 'at' => $last->created_at->toIso8601String(), 'files' => array_values(array_filter(array_map(
-                fn (array $file): ?array => ($name = $file['server'] === $proxy->uuid ? $proxy->name : $mine->firstWhere('uuid', $file['server'])?->name) === null ? null : ['server' => $name, 'path' => $file['path']], $last->files))), 'port' => $last->port === null || ! isset($all[$last->port['server']]) ? null : ['server' => $all[$last->port['server']]->name, 'address' => $last->port['place']],
+                fn (array $file): ?array => ($name = $file['server'] === $proxy->uuid ? $proxy->name : $mine->firstWhere('uuid', $file['server'])?->name) === null ? null : ['server' => $name, 'path' => $file['path']], $last->files))), 'renewed' => array_any($last->files, fn (array $file): bool => $file['renewed'] ?? false), 'port' => $last->port === null || ! isset($all[$last->port['server']]) ? null : ['server' => $all[$last->port['server']]->name, 'address' => $last->port['place']],
                 'may' => $user->can('file.delete', $proxy) && ! array_any($last->files, fn (array $file): bool => ! isset($all[$file['server']]) || ! Mine::writes($user, $all[$file['server']]))
                     && ($last->port === null || (isset($all[$last->port['server']]) && $this->mayHide($user) && PrivatePort::may($user, $all[$last->port['server']])))],
             'waiting' => $waiting,
@@ -178,9 +180,16 @@ final readonly class NetworkController
         $steps = $request->validate(Steps::rules())['steps'];
 
         return $this->answer(function () use ($user, $server, $request): array {
-            [$draft, $notes] = $this->draft($user, $server, $request->input('steps'));
+            // A new secret is a random one each time. What is shown here has to be what "apply" writes, so it waits on the
+            // panel, encrypted, for this person, this proxy and this preview. It never goes to the browser.
+            $renewal = in_array('secret', array_column($request->input('steps'), 'do'), true) ? Str::random(32) : null;
+            [$draft, $notes] = $this->draft($user, $server, $request->input('steps'), $renewal);
+            $print = $draft->print();
+            if ($renewal !== null) {
+                Cache::put($this->waits($user, $server, $print), Crypt::encryptString($renewal), now()->addMinutes(10));
+            }
 
-            return ['files' => $draft->shown(), 'notes' => $notes, 'print' => $draft->print()];
+            return ['files' => $draft->shown(), 'notes' => $notes, 'print' => $print];
         });
     }
 
@@ -190,7 +199,13 @@ final readonly class NetworkController
         $input = $request->validate(Steps::rules() + ['print' => ['required', 'string', 'size:64']]);
 
         return $this->alone($server, function () use ($user, $server, $request, $input): array {
-            [$draft] = $this->draft($user, $server, $request->input('steps'));
+            $renewal = null;
+            if (in_array('secret', array_column($request->input('steps'), 'do'), true)) {
+                // Taken out, so it counts once. Gone or run out means: look again. Never another secret than the one shown.
+                $kept = Cache::pull($this->waits($user, $server, $input['print']));
+                $renewal = is_string($kept) ? Crypt::decryptString($kept) : throw new Refused('look_again', status: 409);
+            }
+            [$draft] = $this->draft($user, $server, $request->input('steps'), $renewal);
             if (! hash_equals($draft->print(), $input['print'])) {
                 throw new Refused('changed_meanwhile');
             }
@@ -218,11 +233,11 @@ final readonly class NetworkController
         });
     }
 
-    /** Restarts what waits for it, or starts a single server that is off. */
+    /** Restarts what waits for it, starts a single server that is off, or starts or stops the whole network. */
     public function restart(Request $request, Server $server): JsonResponse
     {
         $user = $this->may($request, $server, 'change', 'file.read-content');
-        $input = $request->validate(['start' => ['sometimes', 'uuid']]);
+        $input = $request->validate(['start' => ['sometimes', 'uuid'], 'all' => ['sometimes', 'in:start,stop']]);
 
         return $this->answer(function () use ($user, $server, $input): array {
             $net = $this->net(new Draft, $user, $server);
@@ -230,6 +245,9 @@ final readonly class NetworkController
             // Somebody who was just taken out of the network needs a restart as well.
             $waiting = $this->restarts->waiting($server, $this->mine->servers($user, $server)->concat([$server]));
             $todo = isset($input['start']) ? $all->where('uuid', $input['start'])->map(fn (Server $one): array => ['uuid' => $one->uuid, 'name' => $one->name, 'how' => 'start'])->values()->all() : $waiting;
+            if (isset($input['all'])) {
+                $todo = $this->everything($all, $server, $input['all']);
+            }
             if ($todo === []) {
                 throw new Refused('nothing_to_do');
             }
@@ -242,6 +260,22 @@ final readonly class NetworkController
 
             return ['job' => $this->restarts->start($server, $user, array_map(fn (array $one): array => ['uuid' => $one['uuid'], 'how' => $one['how']], $todo))];
         });
+    }
+
+    /**
+     * The servers that are off, the proxy last, so that people find somebody behind it. To stop, the proxy first, so that nobody comes in meanwhile.
+     *
+     * @param  Collection<int, Server>  $all
+     * @return list<array{uuid: string, name: string, how: string}>
+     */
+    private function everything(Collection $all, Server $proxy, string $how): array
+    {
+        [$states] = $this->look($all);
+        $from = $how === 'start' ? ['offline'] : ['running', 'starting'];
+
+        return $all->filter(fn (Server $one): bool => in_array($states[$one->uuid] ?? '', $from, true))
+            ->sortBy(fn (Server $one): int => ($one->id === $proxy->id) === ($how === 'start') ? 1 : 0)
+            ->map(fn (Server $one): array => ['uuid' => $one->uuid, 'name' => $one->name, 'how' => $how])->values()->all();
     }
 
     /** Moves a server behind the proxy to a port nobody outside reaches. */
@@ -328,11 +362,18 @@ final readonly class NetworkController
      * @param  list<array<string, mixed>>  $steps
      * @return array{Draft, list<array{word: string, name: string}>}
      */
-    private function draft(User $user, Server $server, array $steps): array
+    private function draft(User $user, Server $server, array $steps, ?string $renewal = null): array
     {
         $draft = new Draft;
+        $net = $this->net($draft, $user, $server) ?? throw new Refused('no_file');
+        $net->renewal = $renewal;
 
-        return [$draft, $this->steps($this->net($draft, $user, $server) ?? throw new Refused('no_file'), $user, $steps)];
+        return [$draft, $this->steps($net, $user, $steps)];
+    }
+
+    private function waits(User $user, Server $proxy, string $print): string
+    {
+        return "network:renew:$user->id:$proxy->id:$print";
     }
 
     /**
@@ -368,7 +409,10 @@ final readonly class NetworkController
     {
         $states = $places = [];
         foreach ($servers->unique('id')->take(self::AT_ONCE) as $server) {
-            $states[$server->uuid] = rescue(fn (): string => $this->states->read($server)->state, 'unknown', false);
+            // Asked from the node each time, not from the panel's memory of 20 seconds: the head of the page follows the server live, and a
+            // drawing that says "Online" under a head that says "Starting" is worse than one question more.
+            $states[$server->uuid] = rescue(fn (): string => Cache::remember("network:state:$server->uuid", 2,
+                fn (): string => ServerState::fromDaemon(Daemon::server($server)->details())->state), 'unknown', false);
             if ($states[$server->uuid] === 'running' && $this->setting('ask', true) && ($place = Reach::fromPanel($server)) !== null) {
                 $places[$server->uuid] = $place;
             }

@@ -108,6 +108,12 @@ return [
         'fabric_mod' => ':name tiene un mod que solo deja entrar a través de un proxy. Quita FabricProxy-Lite para que se pueda entrar directamente.',
         'secret' => 'El secreto del proxy se escribe en :name. Quien pueda leer archivos allí puede usarlo para entrar en cualquier servidor de esta red como cualquier jugador.',
     ],
+    'all' => [
+        'start' => 'Iniciar todo',
+        'stop' => 'Detener todo',
+        'ask' => '¿Detener toda la red?',
+        'ask_about' => 'Todos los jugadores se desconectan. Primero se detiene el proxy y luego los servidores que hay detrás.',
+    ],
     'restart' => [
         'title' => 'Los ajustes nuevos valen después de reiniciar',
         'about' => 'Siguen con los antiguos: :list. Se reinician uno tras otro, el proxy al final. Quien esté jugando será desconectado.',
@@ -127,8 +133,14 @@ return [
         'no_right' => 'Ya no puedes reiniciar :name. Ni él ni los servidores siguientes se han tocado.',
         'reload_failed' => ':name no ha confirmado que ha tomado los ajustes. Mira su consola o reinícialo.',
         'lost' => 'No se sabe cómo terminó el reinicio. Mira el estado de los servidores.',
+        'now_stop' => ':name se está deteniendo',
+        'stop_failed' => ':name no se detuvo. Los demás no se tocaron.',
+        'done_start' => 'Listo. Todo está en marcha.',
+        'done_stop' => 'Listo. Todo está apagado.',
     ],
     'undo' => [
+        'secret' => 'El secreto antiguo vuelve a ser válido. Si otra persona lo conoce, no vuelvas atrás.',
+        'secret_done' => 'El secreto antiguo vuelve a ser válido.',
         'last' => 'Ajustes escritos por última vez el :at',
         'last_by' => 'Ajustes escritos por última vez el :at por :by',
         'button' => 'Deshacer',
@@ -151,6 +163,11 @@ return [
         'log' => 'Escribir los comandos en la consola',
         'log_help' => 'Se anota cada comando del proxy con el nombre de quien lo usa.',
         'save' => 'Ver los cambios',
+    ],
+    'secret' => [
+        'title' => 'Secreto entre el proxy y tus servidores',
+        'about' => 'Si ha caído en malas manos, crea uno nuevo. Se escribe en el proxy y en cada servidor que hay detrás.',
+        'button' => 'Nuevo secreto',
     ],
     'icon' => [
         'label' => 'Icono',
@@ -213,6 +230,10 @@ return [
         'moved' => 'El servidor tiene ahora un puerto privado. Reinicia ambos para usarlo.',
         'ask_move' => '¿Pasar :name a un puerto privado?',
         'ask_move_about' => 'Devuelve su puerto público, y otro servidor puede quedárselo. Cuando ambos se reinicien, solo se llegará a él por el proxy. Puedes deshacerlo mientras nadie más tenga el puerto anterior.',
+        'waterfall' => [
+            'title' => 'Waterfall ya no recibe actualizaciones',
+            'about' => 'PaperMC lo ha dado por terminado y recomienda Velocity. Sigue funcionando, pero no llegarán nuevas versiones del juego ni correcciones de seguridad.',
+        ],
         'web_page' => [
             'title' => 'El archivo del programa :file es una página web',
             'about' => 'La dirección de descarga del egg respondió con una página web, que se guardó en lugar del programa, así que el proxy no puede arrancar. Elige el software y la versión en la página Versions, que descarga ella misma el programa. Un administrador tiene que corregir el egg; si no, reinstalar guarda la misma página.',
@@ -307,6 +328,7 @@ return [
         ],
     ],
     'stops' => [
+        'look_again' => 'Esta vista previa ya no es válida. Revisa los cambios de nuevo.',
         'folder_full' => 'Esta carpeta tiene más de 50 000 archivos y carpetas, demasiados para mostrarlos aquí. Vacíala por SFTP o elimina la carpeta entera.',
         'limit' => 'Esta red puede tener :num servidores detrás del proxy. Quita uno primero.',
         'closed_there' => 'Network no está disponible en :name, así que no se puede añadir.',

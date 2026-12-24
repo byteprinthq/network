@@ -63,14 +63,14 @@ final class Work implements ShouldQueue
                     $before = (string) collect($logs->read($server))->last();
                     $commands->send($server, 'velocity reload');
                 } else {
-                    $power->send($server, $one['how'] === 'start' ? 'start' : 'restart');
-                    Activity::event('server:network.restart')->actor($user)->subject($server)->property(['proxy' => $proxy->name])->log();
+                    $power->send($server, $one['how']);
+                    Activity::event($one['how'] === 'stop' ? 'server:network.stop' : 'server:network.restart')->actor($user)->subject($server)->property(['proxy' => $proxy->name])->log();
                 }
                 $this->next($this->place, time(), $before);
 
                 return;
             }
-            if ($one['how'] === 'reload' ? $this->reloaded($logs, $server) : $this->started($server)) {
+            if (match ($one['how']) { 'reload' => $this->reloaded($logs, $server), 'stop' => $this->stopped($server), default => $this->started($server) }) {
                 if ($one['how'] === 'reload') {
                     Restarts::met($proxy, $server->uuid);
                 }
@@ -109,6 +109,11 @@ final class Work implements ShouldQueue
         $now = json_decode((string) json_encode(Daemon::server($server)->details()), true);
 
         return ($now['state'] ?? '') === 'running' && intdiv((int) ($now['utilization']['uptime'] ?? 0), 1000) <= time() - $this->since + 1;
+    }
+
+    private function stopped(Server $server): bool
+    {
+        return (json_decode((string) json_encode(Daemon::server($server)->details()), true)['state'] ?? '') === 'offline';
     }
 
     private function reloaded(ReadsServerLogs $logs, Server $server): bool

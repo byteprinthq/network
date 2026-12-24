@@ -108,6 +108,12 @@ return [
         'fabric_mod' => ':name hat eine Mod, die nur Spieler von einem Proxy hereinlässt. Entferne FabricProxy-Lite, damit man ihn direkt betreten kann.',
         'secret' => 'Das Geheimnis des Proxys wird in :name geschrieben. Wer dort Dateien lesen darf, kann damit jeden Server dieses Netzwerks als beliebiger Spieler betreten.',
     ],
+    'all' => [
+        'start' => 'Alle starten',
+        'stop' => 'Alle stoppen',
+        'ask' => 'Das ganze Netzwerk stoppen?',
+        'ask_about' => 'Alle Spieler werden getrennt. Zuerst stoppt der Proxy, dann die Server dahinter.',
+    ],
     'restart' => [
         'title' => 'Die neuen Einstellungen gelten nach einem Neustart',
         'about' => 'Noch mit den alten laufen: :list. Sie starten nacheinander neu, der Proxy zuletzt. Wer darauf spielt, fliegt raus.',
@@ -127,8 +133,14 @@ return [
         'no_right' => 'Du darfst :name nicht mehr neu starten. Er und die Server danach wurden in Ruhe gelassen.',
         'reload_failed' => ':name hat nicht gemeldet, dass die Einstellungen übernommen sind. Sieh in die Konsole oder starte neu.',
         'lost' => 'Es ist nicht bekannt, wie der Neustart ausging. Sieh nach dem Zustand der Server.',
+        'now_stop' => ':name wird gestoppt',
+        'stop_failed' => ':name hat nicht gestoppt. Die anderen blieben unberührt.',
+        'done_start' => 'Fertig. Alles läuft.',
+        'done_stop' => 'Fertig. Alles ist aus.',
     ],
     'undo' => [
+        'secret' => 'Das alte Geheimnis gilt dann wieder. Kennt es jemand anderes, gehen Sie nicht zurück.',
+        'secret_done' => 'Das alte Geheimnis gilt wieder.',
         'last' => 'Einstellungen zuletzt geschrieben am :at',
         'last_by' => 'Einstellungen zuletzt geschrieben am :at von :by',
         'button' => 'Rückgängig machen',
@@ -151,6 +163,11 @@ return [
         'log' => 'Befehle in die Konsole schreiben',
         'log_help' => 'Jeder benutzte Befehl des Proxys wird mit dem Namen des Spielers festgehalten.',
         'save' => 'Änderungen ansehen',
+    ],
+    'secret' => [
+        'title' => 'Geheimnis zwischen Proxy und Servern',
+        'about' => 'Falls es in falsche Hände geraten ist, erstellen Sie ein neues. Es wird in den Proxy und in jeden Server dahinter geschrieben.',
+        'button' => 'Neues Geheimnis',
     ],
     'icon' => [
         'label' => 'Symbol',
@@ -213,6 +230,10 @@ return [
         'moved' => 'Der Server hat jetzt einen privaten Port. Starte beide neu, damit er benutzt wird.',
         'ask_move' => ':name auf einen privaten Port verschieben?',
         'ask_move_about' => 'Er gibt seinen öffentlichen Port zurück, und ein anderer Server kann ihn bekommen. Nach dem Neustart beider ist er nur noch über den Proxy erreichbar. Du kannst das rückgängig machen, solange niemand sonst den alten Port hat.',
+        'waterfall' => [
+            'title' => 'Waterfall bekommt keine Updates mehr',
+            'about' => 'PaperMC hat es eingestellt und empfiehlt Velocity. Es läuft weiter, aber neue Spielversionen und Sicherheitskorrekturen kommen nicht mehr.',
+        ],
         'web_page' => [
             'title' => 'Die Programmdatei :file ist eine Webseite',
             'about' => 'Die Download-Adresse des Eggs hat mit einer Webseite geantwortet, und diese wurde statt des Programms gespeichert, deshalb kann der Proxy nicht starten. Wählen Sie Software und Version auf der Seite Versions, die das Programm selbst holt. Ein Administrator muss das Egg korrigieren, sonst speichert eine Neuinstallation wieder dieselbe Seite.',
@@ -307,6 +328,7 @@ return [
         ],
     ],
     'stops' => [
+        'look_again' => 'Diese Vorschau ist nicht mehr gültig. Sehen Sie sich die Änderungen erneut an.',
         'folder_full' => 'Dieser Ordner enthält mehr als 50 000 Dateien und Ordner, zu viele, um sie hier aufzulisten. Räume ihn per SFTP auf oder lösche den ganzen Ordner.',
         'limit' => 'Dieses Netzwerk darf :num Server hinter dem Proxy haben. Entferne zuerst einen.',
         'closed_there' => 'Network ist auf :name nicht verfügbar, der Server kann nicht hinzugefügt werden.',

@@ -39,6 +39,10 @@ final class Checks
             $this->say('wrong', 'no_forwarding', repair: ['steps' => [['do' => 'forwarding', 'mode' => $this->net->velocity() ? 'modern' : 'legacy']]]);
         }
         $this->names($known);
+        // Waterfall writes this file of its own beside config.yml. PaperMC has stopped working on it.
+        if (! $this->net->velocity() && in_array('waterfall.yml', $this->net->draft->in($this->net->proxy, '/'), true)) {
+            $this->say('note', 'waterfall');
+        }
         if (($jar = Program::webPage($this->net->proxy)) !== null) {
             $this->say('wrong', Program::canChoose() ? 'web_page' : 'web_page_alone', names: ['file' => $jar]);
         }

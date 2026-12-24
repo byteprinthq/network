@@ -15,7 +15,7 @@ use Pterodactyl\Services\Extensions\ExtensionJobProgress;
 /** Which servers still run with the old settings, and the work of starting them again one after the other. */
 final readonly class Restarts
 {
-    private const array RIGHTS = ['start' => 'control.start', 'restart' => 'control.restart', 'reload' => 'control.console'];
+    private const array RIGHTS = ['start' => 'control.start', 'restart' => 'control.restart', 'stop' => 'control.stop', 'reload' => 'control.console'];
 
     public function __construct(private ExtensionJobProgress $progress) {}
 

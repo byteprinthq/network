@@ -14,6 +14,8 @@ final readonly class Behind
 {
     private const string GAME = 'server.properties';
 
+    private const array BUNGEE = ['proxies', 'bungee-cord', 'enabled'];
+
     private const string PAPER = 'config/paper-global.yml';
 
     private const string OLD_PAPER = 'paper.yml';
@@ -64,7 +66,13 @@ final readonly class Behind
             return 'modern';
         }
 
-        return $this->legacy() && $this->yaml(self::SPIGOT)->get(['settings', 'bungeecord']) === true ? 'legacy' : 'none';
+        return $this->legacy() && ($this->moved() ? $this->yaml(self::PAPER)->get(self::BUNGEE) : $this->yaml(self::SPIGOT)->get(['settings', 'bungeecord'])) === true ? 'legacy' : 'none';
+    }
+
+    /** Paper 26 has the switch for the BungeeCord way in its own file and writes no spigot.yml any more. */
+    private function moved(): bool
+    {
+        return $this->kind === 'paper' && $this->yaml(self::PAPER)->get(self::BUNGEE) !== null;
     }
 
     public function secret(): string
@@ -124,7 +132,7 @@ final readonly class Behind
             throw new Refused('needs_spigot', ['name' => $this->server->name]);
         }
         $this->modernTo($mode === 'modern', $secret, $online);
-        $this->legacyTo($mode !== 'modern');
+        $this->legacyTo($mode !== 'modern', $online);
         if ($this->kind !== 'fabric') {
             $this->onlineTo(false);
         }
@@ -134,7 +142,7 @@ final readonly class Behind
     public function free(): void
     {
         $this->modernTo(false, '', true);
-        $this->legacyTo(false);
+        $this->legacyTo(false, true);
         if ($this->kind !== 'fabric') {
             $this->onlineTo(true);
         }
@@ -164,8 +172,18 @@ final readonly class Behind
         }
     }
 
-    private function legacyTo(bool $on): void
+    private function legacyTo(bool $on, bool $online): void
     {
+        if ($this->moved()) {
+            $yaml = $this->yaml(self::PAPER);
+            if ($on || $yaml->get(self::BUNGEE) === true) {
+                $yaml->set(self::BUNGEE, $on);
+                if ($on) {
+                    $yaml->set(['proxies', 'bungee-cord', 'online-mode'], $online);
+                }
+                $this->draft->write($this->server, self::PAPER, $yaml->text());
+            }
+        }
         if (! $this->legacy() || ! in_array(self::SPIGOT, $this->draft->in($this->server, '/'), true)) {
             return;
         }

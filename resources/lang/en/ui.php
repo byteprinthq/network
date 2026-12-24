@@ -108,6 +108,12 @@ return [
         'fabric_mod' => ':name has a mod that only lets people in through a proxy. Remove FabricProxy-Lite to let them join directly.',
         'secret' => 'The secret of the proxy is written into :name. Whoever may read files there can use it to join any server of this network as any player.',
     ],
+    'all' => [
+        'start' => 'Start all',
+        'stop' => 'Stop all',
+        'ask' => 'Stop the whole network?',
+        'ask_about' => 'Everybody who plays is disconnected. The proxy stops first, then the servers behind it.',
+    ],
     'restart' => [
         'title' => 'The new settings count after a restart',
         'about' => 'Still running with the old ones: :list. They restart one after the other, the proxy last. People on them are thrown off.',
@@ -127,8 +133,14 @@ return [
         'no_right' => 'You may no longer restart :name. It and the servers after it were left alone.',
         'reload_failed' => ':name did not say that it took the settings over. Look into its console, or restart it.',
         'lost' => 'It is not known how the restart ended. Look at the state of the servers.',
+        'now_stop' => ':name is stopping',
+        'stop_failed' => ':name did not stop. The others were left alone.',
+        'done_start' => 'Done. Everything runs.',
+        'done_stop' => 'Done. Everything is off.',
     ],
     'undo' => [
+        'secret' => 'The old secret becomes valid again. If somebody else knows it, do not go back.',
+        'secret_done' => 'The old secret is valid again.',
         'last' => 'Settings last written on :at',
         'last_by' => 'Settings last written on :at by :by',
         'button' => 'Undo',
@@ -151,6 +163,11 @@ return [
         'log' => 'Write commands into the console',
         'log_help' => 'Every command of the proxy that somebody uses is written down with their name.',
         'save' => 'Review changes',
+    ],
+    'secret' => [
+        'title' => 'Secret between the proxy and your servers',
+        'about' => 'If it got into the wrong hands, make a new one. It is written into the proxy and every server behind it.',
+        'button' => 'New secret',
     ],
     'icon' => [
         'label' => 'Icon',
@@ -213,6 +230,10 @@ return [
         'moved' => 'The server has a private port now. Restart both to use it.',
         'ask_move' => 'Move :name to a private port?',
         'ask_move_about' => 'It gives its public port back, and another server may get that. Once both have restarted, people only reach it through the proxy. You can undo this as long as nobody else has the old port.',
+        'waterfall' => [
+            'title' => 'Waterfall gets no more updates',
+            'about' => 'PaperMC has ended it and recommends Velocity. It keeps running, but new versions of the game and security repairs will not come.',
+        ],
         'web_page' => [
             'title' => 'The program file :file is a web page',
             'about' => 'The download address of the egg answered with a web page, and it was saved instead of the program, so the proxy cannot start. Choose the software and version on the page Versions, which fetches the program itself. An administrator has to correct the egg, or installing again saves the same page.',
@@ -307,6 +328,7 @@ return [
         ],
     ],
     'stops' => [
+        'look_again' => 'This preview is no longer valid. Look at the changes again.',
         'folder_full' => 'This folder holds more than 50,000 files and folders, too many to be listed here. Clear it over SFTP, or delete the whole folder.',
         'limit' => 'This network may have :num servers behind the proxy. Remove one first.',
         'closed_there' => 'Network is not available on :name, so it cannot be added.',

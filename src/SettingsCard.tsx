@@ -125,6 +125,17 @@ export function SettingsCard({ server, net, name, live, may, mayIcon, onSave, on
                 </p>
                 {now.announce !== null && <Switch checked={now.announce} disabled={!may} onChange={(announce) => setNow({ ...now, announce })} label={t('settings.announce')} description={t('settings.announce_help')} controlPosition='end' />}
                 <Switch checked={now.log} disabled={!may} onChange={(log) => setNow({ ...now, log })} label={t('settings.log')} description={t('settings.log_help')} controlPosition='end' />
+                {may && net.program === 'velocity' && net.forwarding === 'modern' && (
+                    <div className='netw-renew netw:flex netw:flex-wrap netw:items-center netw:justify-between netw:gap-3'>
+                        <div className='netw:min-w-0 netw:flex-1'>
+                            <Label as='p'>{t('secret.title')}</Label>
+                            <p className='netw:text-sm netw:text-muted-foreground'>{t('secret.about')}</p>
+                        </div>
+                        <Button isSecondary color='grey' onClick={() => onSave({ do: 'secret' })}>
+                            {t('secret.button')}
+                        </Button>
+                    </div>
+                )}
                 {may && (
                     <div className='netw:flex netw:justify-end netw:gap-3'>
                         {Object.keys(changed).length > 0 && (

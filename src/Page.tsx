@@ -59,12 +59,21 @@ function Proxy({ data, server }: { data: ProxyPage; server: string }) {
         if (data.job) setJob(data.job);
     }, [data.job]);
     const net = data.network;
-    const live = useQuery({ queryKey: ['network', server, 'live', net?.nodes.map((node) => node.server?.uuid)], queryFn: () => api.live(server), refetchInterval: 10_000, enabled: !!net, placeholderData: (old) => old });
+    const live = useQuery({ queryKey: ['network', server, 'live', net?.nodes.map((node) => node.server?.uuid)], queryFn: () => api.live(server), refetchInterval: (query) => (job || Object.values(query.state.data ?? {}).some((one) => one.state === 'starting' || one.state === 'stopping') ? 2_000 : 5_000), enabled: !!net, placeholderData: (old) => old });
     const checks = useQuery({ queryKey: ['network', server, 'checks'], queryFn: () => api.checks(server), refetchInterval: 60_000, enabled: !!net });
     const refresh = () => client.invalidateQueries({ queryKey: ['network', server] });
     const close = () => setOpen(null);
     const change = (...steps: Step[]) => setOpen({ kind: 'change', steps });
     const start = useMutation({ mutationFn: (uuid: string) => api.restart(server, uuid), onSuccess: setJob, onError: (error) => toast.error(problem(error)) });
+    const [stopping, setStopping] = useState(false);
+    const all = useMutation({
+        mutationFn: (how: 'start' | 'stop') => api.all(server, how),
+        onSuccess: (job) => {
+            setStopping(false);
+            setJob(job);
+        },
+        onError: (error) => toast.error(problem(error)),
+    });
     const hide = useMutation({ mutationFn: (one: string) => api.hide(server, one), onSuccess: () => toast.success(t('checks.moved')), onSettled: refresh });
 
     if (!net) {
@@ -82,10 +91,22 @@ function Proxy({ data, server }: { data: ProxyPage; server: string }) {
         );
     }
     const may = data.can.change && !job;
+    const states = [server, ...(net?.nodes.map((node) => node.server?.uuid) ?? [])].map((uuid) => (uuid ? live.data?.[uuid]?.state : undefined));
     const full = data.most > 0 && net.nodes.length >= data.most;
     return (
         <>
-            <PageHeading title={t('title')} description={t('about')} actions={may && net.nodes.length > 0 && <Button className='netw-add' disabled={full} onClick={() => setOpen({ kind: 'add' })}>{t('add.button')}</Button>} />
+            <PageHeading title={t('title')} description={t('about')} actions={may && net.nodes.length > 0 && (
+                <div className='netw:flex netw:flex-wrap netw:gap-2'>
+                    {states.includes('offline') && <Button className='netw-start-all' isSecondary isLoading={all.isPending && all.variables === 'start'} disabled={all.isPending} onClick={() => all.mutate('start')}>{t('all.start')}</Button>}
+                    {states.some((one) => one === 'running' || one === 'starting') && <Button className='netw-stop-all' isSecondary disabled={all.isPending} onClick={() => setStopping(true)}>{t('all.stop')}</Button>}
+                    <Button className='netw-add' disabled={full} onClick={() => setOpen({ kind: 'add' })}>{t('add.button')}</Button>
+                </div>
+            )} />
+            {stopping && (
+                <Ask title={t('all.ask')} yes={t('all.stop')} busy={all.isPending} onClose={() => setStopping(false)} onYes={() => all.mutate('stop')}>
+                    <p>{t('all.ask_about')}</p>
+                </Ask>
+            )}
             <div className='netw-page netw:flex netw:flex-col netw:gap-4'>
                 {data.most > 0 && <p className={full ? 'netw-limit netw:text-sm' : 'netw-limit netw:text-sm netw:text-muted-foreground'}>{t(full ? 'of_full' : 'of_limit', { num: net.nodes.length, most: data.most })}</p>}
                 {!data.can.change && <Alert type='info'>{t('read_only')}</Alert>}
@@ -169,10 +190,17 @@ function LastChange({ undo, onUndo }: { undo: Undo; onUndo: () => void }) {
 
 function UndoDialog({ server, undo, onClose, onDone }: { server: string; undo: Undo; onClose: () => void; onDone: () => void }) {
     const { t, problem } = useWords();
-    const back = useMutation({ mutationFn: () => api.undo(server, undo.id), onSuccess: onDone });
+    const back = useMutation({
+        mutationFn: () => api.undo(server, undo.id),
+        onSuccess: () => {
+            if (undo.renewed) toast.success(t('undo.secret_done'));
+            onDone();
+        },
+    });
     return (
         <Ask title={t('undo.title')} yes={t('undo.button')} busy={back.isPending} onClose={onClose} onYes={() => back.mutate()}>
             <p>{t('undo.about')}</p>
+            {undo.renewed && <p className='netw:mt-2'>{t('undo.secret')}</p>}
             <ul className='netw:mt-2 netw:text-sm'>
                 {undo.files.map((file) => (
                     <li key={file.server + file.path} className='netw:break-words'>

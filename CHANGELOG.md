@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- A new forwarding secret with one press, written to the proxy and every server behind it
+- A note when the proxy is Waterfall, which gets no more updates
+- Start all and Stop all: the whole network with one press, the proxy last when starting and first when stopping
+- Legacy (BungeeCord) forwarding works on Paper 26, which keeps the switch in config/paper-global.yml. Before, players were turned away and the page said the server was not linked
+- The drawing no longer says Online while the head of the page says Starting
+
 ## 1.0.2
 
 - A proxy whose program file is a web page saved by mistake says so, with the way out, instead of only asking to be started once

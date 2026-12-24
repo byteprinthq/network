@@ -108,6 +108,12 @@ return [
         'fabric_mod' => ':name a un mod qui ne laisse entrer que par un proxy. Retirez FabricProxy-Lite pour permettre de le rejoindre directement.',
         'secret' => 'Le secret du proxy est écrit dans :name. Quiconque peut y lire les fichiers peut s’en servir pour entrer sur tout serveur de ce réseau sous le nom de n’importe quel joueur.',
     ],
+    'all' => [
+        'start' => 'Tout démarrer',
+        'stop' => 'Tout arrêter',
+        'ask' => 'Arrêter tout le réseau ?',
+        'ask_about' => 'Tous les joueurs sont déconnectés. Le proxy s\'arrête d\'abord, puis les serveurs derrière lui.',
+    ],
     'restart' => [
         'title' => 'Les nouveaux réglages comptent après un redémarrage',
         'about' => 'Encore avec les anciens : :list. Ils redémarrent l’un après l’autre, le proxy en dernier. Les joueurs présents sont déconnectés.',
@@ -127,8 +133,14 @@ return [
         'no_right' => 'Vous n’avez plus le droit de redémarrer :name. Il est resté tel quel, comme les serveurs suivants.',
         'reload_failed' => ':name n’a pas confirmé avoir repris les réglages. Regardez sa console ou redémarrez-le.',
         'lost' => 'On ne sait pas comment le redémarrage s’est terminé. Regardez l’état des serveurs.',
+        'now_stop' => ':name s\'arrête',
+        'stop_failed' => ':name ne s\'est pas arrêté. Les autres n\'ont pas été touchés.',
+        'done_start' => 'Terminé. Tout fonctionne.',
+        'done_stop' => 'Terminé. Tout est éteint.',
     ],
     'undo' => [
+        'secret' => 'L’ancien secret redevient valable. Si quelqu’un d’autre le connaît, ne revenez pas en arrière.',
+        'secret_done' => 'L’ancien secret est de nouveau valable.',
         'last' => 'Derniers réglages écrits le :at',
         'last_by' => 'Derniers réglages écrits le :at par :by',
         'button' => 'Revenir en arrière',
@@ -151,6 +163,11 @@ return [
         'log' => 'Écrire les commandes dans la console',
         'log_help' => 'Chaque commande du proxy utilisée est notée avec le nom du joueur.',
         'save' => 'Voir les changements',
+    ],
+    'secret' => [
+        'title' => 'Secret entre le proxy et vos serveurs',
+        'about' => 'S\'il est tombé entre de mauvaises mains, créez-en un nouveau. Il est écrit dans le proxy et dans chaque serveur derrière lui.',
+        'button' => 'Nouveau secret',
     ],
     'icon' => [
         'label' => 'Icône',
@@ -213,6 +230,10 @@ return [
         'moved' => 'Le serveur a maintenant un port privé. Redémarrez les deux pour l’utiliser.',
         'ask_move' => 'Passer :name sur un port privé ?',
         'ask_move_about' => 'Il rend son port public, qu’un autre serveur peut alors recevoir. Après le redémarrage des deux, on ne l’atteint plus que par le proxy. Vous pouvez annuler tant que personne d’autre n’a l’ancien port.',
+        'waterfall' => [
+            'title' => 'Waterfall ne reçoit plus de mises à jour',
+            'about' => 'PaperMC y a mis fin et recommande Velocity. Il continue de fonctionner, mais les nouvelles versions du jeu et les correctifs de sécurité ne viendront plus.',
+        ],
         'web_page' => [
             'title' => 'Le fichier du programme :file est une page web',
             'about' => 'L\'adresse de téléchargement de l\'egg a répondu par une page web, enregistrée à la place du programme : le proxy ne peut pas démarrer. Choisissez le logiciel et la version sur la page Versions, qui récupère elle-même le programme. Un administrateur doit corriger l\'egg, sinon une réinstallation enregistre la même page.',
@@ -307,6 +328,7 @@ return [
         ],
     ],
     'stops' => [
+        'look_again' => 'Cet aperçu n’est plus valable. Regardez à nouveau les changements.',
         'folder_full' => 'Ce dossier contient plus de 50 000 fichiers et dossiers, trop pour les lister ici. Videz-le par SFTP ou supprimez le dossier entier.',
         'limit' => 'Ce réseau peut avoir :num serveurs derrière le proxy. Retirez-en un d’abord.',
         'closed_there' => 'Network n’est pas disponible sur :name, il ne peut donc pas être ajouté.',

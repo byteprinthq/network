@@ -29,7 +29,7 @@ final class Steps
         return [
             'steps' => ['required', 'array', 'list', 'min:1', 'max:30'],
             'steps.*' => ['required', 'array'],
-            'steps.*.do' => ['required', 'string', Rule::in(['add', 'remove', 'rename', 'order', 'hosts', 'forwarding', 'link', 'address', 'clean', 'settings'])],
+            'steps.*.do' => ['required', 'string', Rule::in(['add', 'remove', 'rename', 'order', 'hosts', 'forwarding', 'link', 'address', 'clean', 'settings', 'secret'])],
         ];
     }
 
@@ -69,6 +69,7 @@ final class Steps
             'link' => $this->link($input['name']),
             'address' => $this->net->config->putServer($input['name'], $this->net->reach->address($this->net->proxy, $this->mine($input['name']))),
             'clean' => $this->clean(),
+            'secret' => $this->renew(),
             'settings' => $this->net->config->putSettings(isset($input['bind']) ? ['bind' => $this->net->proxy->allocation->port] + $input : $input),
         };
         $this->net->save();
@@ -227,6 +228,16 @@ final class Steps
             $this->notes[] = ['word' => 'secret', 'name' => $server->name, 'count' => Mine::readers($this->user, $server)];
         }
         $behind->link($mode, $secret, $this->net->config->online());
+    }
+
+    /** A new secret, for when the old one went to somebody it should not have. */
+    private function renew(): void
+    {
+        if ($this->net->config->forwarding() !== 'modern') {
+            throw new Refused('only_velocity');
+        }
+        $this->net->renewSecret();
+        $this->forwarding('modern');
     }
 
     /** Takes out names nobody answers to. */

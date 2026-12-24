@@ -165,6 +165,33 @@ $same('answer', ['online' => 3, 'max' => 20, 'version' => 'Paper 26.4.1', 'proto
 foreach (['half' => substr($packet, 0, 20), 'nothing' => '', 'web page' => "HTTP/1.1 400 Bad Request\r\n\r\n", 'huge' => "\xff\xff\xff\xff\x07x", 'other packet' => "\x02\x05\x00"] as $name => $x) $same("answer, $name", null, Ping::answer($x));
 $same('strange numbers', ['online' => 0, 'max' => 0, 'version' => '', 'protocol' => 0], Ping::answer(($x = "\0".$num(48).'{"players":{"online":-5,"max":"x"},"version":[]}') ? $num(strlen($x)).$x : ''));
 
+// Paper 26 keeps the switch for the BungeeCord way in config/paper-global.yml and writes no spigot.yml. Older ones have it in spigot.yml.
+$behind = function (array $files) {
+    $server = new Pterodactyl\Models\Server;
+    $server->uuid = 'x';
+    $draft = new Draft;
+    $disk = (new ReflectionClass(Network\ServerFiles::class))->newInstanceWithoutConstructor();
+    $root = array_values(array_unique(array_map(fn (string $path): string => explode('/', $path)[0], array_keys($files))));
+    (new ReflectionProperty($disk, 'seen'))->setValue($disk, ['/' => $root, '/config' => isset($files['config/paper-global.yml']) ? ['paper-global.yml'] : []]);
+    (new ReflectionProperty($draft, 'disks'))->setValue($draft, ['x' => $disk]);
+    (new ReflectionProperty($draft, 'files'))->setValue($draft, array_combine(array_map(fn (string $path): string => "x/$path", array_keys($files)),
+        array_map(fn (string $path, string $text): array => ['server' => $server, 'path' => $path, 'was' => $text, 'now' => $text], array_keys($files), $files)));
+
+    return [Behind::of($draft, $server), fn (string $path): string => (string) $draft->read($server, $path)];
+};
+$global = "proxies:\n  bungee-cord:\n    enabled: false\n    online-mode: true\n  velocity:\n    enabled: false\n    online-mode: true\n    secret: ''\n";
+[$paper, $now] = $behind(['server.properties' => "online-mode=true\n", 'config/paper-global.yml' => $global]);
+$same('Paper 26: not yet', 'none', $paper->forwarding());
+$paper->link('legacy', '', false);
+$same('Paper 26: the BungeeCord way is on', 'legacy', $paper->forwarding());
+$same('Paper 26: written into paper-global.yml', ['bungee-cord' => ['enabled' => true, 'online-mode' => false]], ['bungee-cord' => Symfony\Component\Yaml\Yaml::parse($now('config/paper-global.yml'))['proxies']['bungee-cord']]);
+$paper->free();
+$same('Paper 26: and off again', [false, 'none'], [Symfony\Component\Yaml\Yaml::parse($now('config/paper-global.yml'))['proxies']['bungee-cord']['enabled'], $paper->forwarding()]);
+[$older, $now] = $behind(['server.properties' => "online-mode=true\n", 'config/paper-global.yml' => "proxies:\n  bungee-cord:\n    online-mode: true\n  velocity:\n    enabled: false\n", 'spigot.yml' => "settings:\n  bungeecord: false\n"]);
+$older->link('legacy', '', true);
+$same('Paper before 26: spigot.yml', ['legacy', true], [$older->forwarding(), Symfony\Component\Yaml\Yaml::parse($now('spigot.yml'))['settings']['bungeecord']]);
+$same('Paper before 26: no new key written', false, str_contains($now('config/paper-global.yml'), 'enabled: true'));
+
 foreach (['git-Paper-794 (MC: 1.20.1)' => '1.20.1', '26.4.1-12-abc (MC: 26.4.1)' => '26.4.1', 'Paper 1.21.4' => '1.21.4', '26.4.1' => '26.4.1', 'Velocity' => null] as $x => $want) $same("version $x", $want, Behind::versionIn($x));
 foreach (['a:1' => ['a', 1], 'a' => ['a', 25565], '[::1]:5' => ['::1', 5], '10.0.0.1:70' => ['10.0.0.1', 70]] as $x => $want) $same("address $x", $want, Reach::parts((string) $x));
 $same('roles', ['proxy', 'proxy', 'server', 'server', 'none'], [Roles::guess('My proxy', '{"velocity.toml":{}}', 'java', []), Roles::guess('Bungeecord', '{}', 'java', ['eula']), Roles::guess('Paper', '{"server.properties":{}}', 'java', []), Roles::guess('Forge', '{}', 'java @args', ['eula']), Roles::guess('Rust', '{}', './Rust', [])]);
