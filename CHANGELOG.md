@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2
+
+- Every page of the panel starts faster: the addresses of Network are only read when somebody asks for them
+- The settings stand in the language of the reader on the page Byteprint, in all seven languages
+
 ## 1.1.1
 
 - In the newest versions of Chrome the page no longer breaks when one error message follows another

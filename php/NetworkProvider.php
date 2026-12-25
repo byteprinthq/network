@@ -47,7 +47,10 @@ final class NetworkProvider extends ExtensionProvider
                 ->help('It gets a free allocation with the address 127.0.0.1 from the same node and gives its public one back. Administrators may always do this.'),
         ]));
         $this->registerFields(Egg::class, EggFields::class);
-        $this->registerApiRoutes();
+        // Only for our own addresses: routes nobody asks for make every page of the panel slower.
+        if (OwnRoutes::needed($this->id())) {
+            $this->registerApiRoutes();
+        }
         $this->registerCommands([TidyCommand::class]);
         $this->registerSchedule(fn (Schedule $schedule) => $schedule->command('network:tidy')->daily()->withoutOverlapping(60)->runInBackground());
         // The files are gone by then: nothing of this extension can be loaded any more in here.
