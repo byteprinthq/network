@@ -42,8 +42,8 @@ whether such a server can be reached without the proxy and offers what really he
 With modern forwarding, the proxy and each server know the same secret. It stands in a file of each server (`config/paper-global.yml` on Paper). **Whoever may
 read the files of one of them can read it and, where they reach a port, join any server of this network as any player.** That is how Velocity works, and no
 panel can change it. So add only servers whose people you trust: subusers with the right to read files, and everybody who may put plugins there. Network says so
-before it writes, with the number of others who may read the files. To be safe again after somebody left: put a new secret into `forwarding.secret` on the
-proxy, and repair each server on the page.
+before it writes, with the number of others who may read the files. To be safe again after somebody left: press New secret on the page of the
+proxy, then restart.
 
 So that the last change can be undone, the panel keeps the lines that were taken out, in its own database, encrypted with the key of the panel, for 30 days at
 most. Nothing is kept on the servers. A secret that did not change is never among them.

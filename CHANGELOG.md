@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3
+
+- The README says that the button New secret on the page of the proxy does this, followed by a restart
+
 ## 1.1.2
 
 - Every page of the panel starts faster: the addresses of Network are only read when somebody asks for them
