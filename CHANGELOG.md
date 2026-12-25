@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- In the newest versions of Chrome the page no longer breaks when one error message follows another
+
 ## 1.1.0
 
 - A new forwarding secret with one press, written to the proxy and every server behind it

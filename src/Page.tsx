@@ -229,7 +229,7 @@ export function Trouble({ text, again }: { text: string; again: () => void }) {
 /** Brought into sight, because on a phone it would stand below the edge. */
 export function Wrong({ text }: { text: string }) {
     const here = useRef<HTMLParagraphElement>(null);
-    useEffect(() => here.current?.scrollIntoView({ block: 'nearest' }), [text]);
+    useEffect(() => void here.current?.scrollIntoView({ block: 'nearest' }), [text]);
     return (
         <p ref={here} role='alert' className='netw-problem netw:mt-3 netw:text-sm netw-alarm'>
             {text}
